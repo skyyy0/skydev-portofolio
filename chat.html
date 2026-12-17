@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#050505">
+    <title>Sky AI | Chat & Code</title>
+    <meta name="description" content="Chat dengan AI atau pakai mode coding untuk generate file kode lengkap, langsung dari browser.">
+    <link rel="canonical" href="https://skydev.cyou/chat.html">
+    <meta property="og:title" content="Sky AI | Chat & Code">
+    <meta property="og:description" content="Chat dengan AI dan generate kode lengkap yang bisa di-preview, disalin, dan diunduh.">
+    <meta property="og:image" content="https://cdn.phototourl.com/free/2026-07-09-277252b1-aa37-4d78-a4d9-ae0b5fa05cc5.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+                    colors: { brand: { 400: '#8aa9ff', 500: '#5a80ff', 600: '#3451ea' } }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body { height: 100%; }
+        body {
+            background-color: #050505;
+            color: #e5e5e5;
+            overflow: hidden;
+            -webkit-text-size-adjust: 100%;
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #262626; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #404040; }
+
+        .app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+        .topbar { padding-top: env(safe-area-inset-top, 0px); }
+        .composer-wrap { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
+
+        .glass { background: rgba(20, 20, 20, 0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
+
+        /* Mode switch */
+        .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); }
+        .seg button { padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; color: #a3a3a3; transition: all .2s; }
+        .seg button.active { background: #fff; color: #000; }
+        .seg button:disabled { opacity: .5; }
+
+        /* Textarea: 16px biar iOS ga auto-zoom */
+        #input { font-size: 16px; line-height: 1.5; resize: none; max-height: 160px; }
+
+        /* Typing dots */
+        .dots { display: inline-flex; gap: 4px; align-items: center; }
+        .dots i { width: 6px; height: 6px; border-radius: 50%; background: #737373; animation: blink 1.2s infinite ease-in-out; }
+        .dots i:nth-child(2) { animation-delay: .15s; }
+        .dots i:nth-child(3) { animation-delay: .3s; }
+        @keyframes blink { 0%, 80%, 100% { opacity: .25; transform: scale(.8); } 40% { opacity: 1; transform: scale(1); } }
+
+        .msg-in { animation: msgIn .25s ease-out; }
+        @keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+        /* Markdown */
+        .md { font-size: 15px; line-height: 1.7; color: #d4d4d4; overflow-wrap: anywhere; }
+        .md > *:first-child { margin-top: 0; }
+        .md > *:last-child { margin-bottom: 0; }
+        .md p { margin: .6em 0; }
+        .md h1, .md h2, .md h3, .md h4 { color: #fff; font-weight: 600; line-height: 1.3; margin: 1.1em 0 .5em; }
+        .md h1 { font-size: 1.35em; } .md h2 { font-size: 1.2em; } .md h3 { font-size: 1.05em; } .md h4 { font-size: 1em; }
+        .md ul, .md ol { margin: .6em 0; padding-left: 1.4em; }
+        .md ul { list-style: disc; } .md ol { list-style: decimal; }
+        .md li { margin: .25em 0; }
+        .md a { color: #8aa9ff; text-decoration: underline; text-underline-offset: 2px; }
+        .md strong { color: #fff; font-weight: 600; }
+        .md blockquote { border-left: 3px solid rgba(255,255,255,0.15); padding-left: 12px; color: #a3a3a3; margin: .8em 0; }
+        .md hr { border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 1.2em 0; }
+        .md :not(pre) > code { font-family: 'JetBrains Mono', monospace; font-size: .85em; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,0.08); color: #e5e5e5; }
+        .md table { display: block; overflow-x: auto; border-collapse: collapse; margin: .8em 0; max-width: 100%; }
+        .md th, .md td { border: 1px solid rgba(255,255,255,0.1); padding: 6px 10px; text-align: left; font-size: 14px; }
+        .md th { background: rgba(255,255,255,0.05); color: #fff; }
+
+        /* Code block */
+        .codeblock { margin: .9em 0; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #0d0d0d; }
+        .cb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 14px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .cb-name { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #a3a3a3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        .cb-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .cb-btn { font-size: 12px; font-weight: 500; padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,0.06); color: #d4d4d4; border: 1px solid rgba(255,255,255,0.08); transition: all .15s; white-space: nowrap; }
+        .cb-btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
+        .cb-btn.primary { background: #fff; color: #000; border-color: #fff; }
+        .cb-btn.primary:hover { background: #e5e5e5; }
+        .codeblock pre { margin: 0; padding: 14px; overflow-x: auto; max-height: 460px; }
+        .codeblock pre code { font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; background: transparent !important; padding: 0 !important; white-space: pre; }
+
+        .msg-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .chip { font-size: 13px; padding: 9px 14px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #d4d4d4; text-align: left; transition: all .2s; }
+        .chip:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.18); color: #fff; }
+
+        /* Preview modal */
+        #preview-modal { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.85); display: none; flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + 8px) 8px calc(env(safe-area-inset-bottom, 0px) + 8px); }
+        #preview-modal.open { display: flex; }
+        #preview-frame { flex: 1; width: 100%; border: 0; border-radius: 12px; background: #fff; }
+    html, body { overflow-x: hidden; touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
+</style>
+</head>
+<body>
+<div class="app">
+
+    <!-- Top bar -->
+    <header class="topbar shrink-0 border-b border-white/5 bg-black/50 backdrop-blur-md z-20">
+        <div class="max-w-3xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
+            <a href="index.html" aria-label="Kembali ke beranda" class="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 hover:bg-white/10 hover:text-white transition-all shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </a>
+
+            <div class="seg" role="tablist" aria-label="Mode">
+                <button id="mode-chat" role="tab" class="active">Chat</button>
+                <button id="mode-code" role="tab">Code</button>
+            </div>
+
+            <select id="model-select" aria-label="Pilih Model AI" class="bg-white/5 border border-white/10 text-zinc-200 text-xs rounded-full px-3 py-1.5 outline-none focus:border-white/30 max-w-[155px] sm:max-w-none cursor-pointer">
+                <option value="deepseek-v4.1-flash-1017" class="bg-zinc-900 text-white">DeepSeek v4.1 Flash</option>
+                <option value="minimax-m4" class="bg-zinc-900 text-white">MiniMax M4</option>
+                <option value="claude-opus-5.5" class="bg-zinc-900 text-white">Claude Opus 5.5</option>
+                <option value="gemini-4-carbon" class="bg-zinc-900 text-white">Gemini 4 Carbon (limit ketat)</option>
+            </select>
+
+            <button id="clear-btn" aria-label="Hapus percakapan" class="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 hover:bg-white/10 hover:text-white transition-all shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Messages -->
+    <main id="scroller" class="flex-1 overflow-y-auto overscroll-contain">
+        <div id="chat" class="max-w-3xl mx-auto px-4 py-6 space-y-6"></div>
+    </main>
+
+    <!-- Composer -->
+    <footer class="shrink-0 composer-wrap px-3 sm:px-4 pt-2 bg-gradient-to-t from-[#050505] via-[#050505] to-transparent">
+        <div class="max-w-3xl mx-auto">
+            <div class="glass rounded-3xl flex items-end gap-2 p-2 pl-4">
+                <textarea id="input" rows="1" maxlength="8000" class="flex-1 bg-transparent outline-none py-2 text-white placeholder-zinc-500" placeholder="Tanya apa aja..."></textarea>
+                <button id="send-btn" aria-label="Kirim" class="w-10 h-10 shrink-0 rounded-full bg-white text-black flex items-center justify-center hover:bg-zinc-200 transition-all disabled:opacity-40 disabled:cursor-not-allowed"></button>
+            </div>
+            <p class="text-[11px] text-zinc-600 text-center mt-2">AI bisa salah, cek ulang hasilnya sebelum dipakai.</p>
+        </div>
+    </footer>
+</div>
+
+<!-- Preview modal -->
+<div id="preview-modal" role="dialog" aria-modal="true" aria-label="Preview">
+    <div class="flex items-center justify-between gap-2 pb-2">
+        <span class="text-sm text-zinc-300 font-medium px-2">Preview</span>
+        <div class="flex gap-2">
+            <button id="preview-newtab" class="cb-btn">Buka di tab baru</button>
+            <button id="preview-close" class="cb-btn primary">Tutup</button>
+        </div>
+    </div>
+    <iframe id="preview-frame" sandbox="allow-scripts allow-forms allow-modals allow-popups" title="Preview hasil kode"></iframe>
+</div>
+
+<script>
+(() => {
+    'use strict';
+
+    /* ---------- Config ---------- */
+    const API_URL = '/api/chat';
+
+    const modelSel = document.getElementById('model-select');
+    if (modelSel) {
+        try {
+            const savedModel = localStorage.getItem('skyai:model');
+            if (savedModel && [...modelSel.options].some(o => o.value === savedModel)) modelSel.value = savedModel;
+            modelSel.addEventListener('change', () => {
+                try { localStorage.setItem('skyai:model', modelSel.value); } catch (_) {}
+            });
+        } catch (_) {}
+    }
+
+    const STORE_KEY = 'skyai:v1';
+    const MAX_STORED = 40; // pesan per mode yang disimpan di browser
+
+    const PLACEHOLDER = {
+        chat: 'Tanya apa aja...',
+        code: 'Deskripsikan app / kode yang mau dibuat...'
+    };
+    const SUGGESTIONS = {
+        chat: [
+            'Jelasin REST API pakai analogi simpel',
+            'Apa bedanya Flask sama Express?',
+            'Kasih ide project portofolio buat fullstack dev'
+        ],
+        code: [
+            'Buatin landing page dark mode dalam satu file HTML',
+            'Bikin to-do app pakai HTML, CSS, JS dengan localStorage',
+            'Script Python buat rename banyak file sekaligus',
+            'Kalkulator BMI interaktif yang responsif'
+        ]
+    };
+    const ICON_SEND = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    const ICON_STOP = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>';
+
+    const EXT_BY_LANG = {
+        html: 'html', htm: 'html', css: 'css', javascript: 'js', js: 'js', jsx: 'jsx', typescript: 'ts', ts: 'ts', tsx: 'tsx',
+        json: 'json', python: 'py', py: 'py', cpp: 'cpp', 'c++': 'cpp', c: 'c', java: 'java', kotlin: 'kt', go: 'go',
+        rust: 'rs', php: 'php', ruby: 'rb', bash: 'sh', sh: 'sh', shell: 'sh', sql: 'sql', markdown: 'md', md: 'md',
+        yaml: 'yml', yml: 'yml', xml: 'xml', svg: 'svg', csharp: 'cs', cs: 'cs', swift: 'swift', dart: 'dart', vue: 'vue', lua: 'lua'
+    };
+    const FILE_EXTS = 'html|htm|css|js|mjs|cjs|ts|tsx|jsx|json|py|cpp|c|h|hpp|java|kt|go|rs|php|rb|sh|bash|sql|md|txt|yml|yaml|xml|svg|env|toml|ini|cs|swift|dart|vue|lua';
+    const FILE_RE = new RegExp('([\\w\\-/]+(?:\\.[\\w\\-]+)*\\.(?:' + FILE_EXTS + '))\\b', 'i');
+
+    /* ---------- State ---------- */
+    let mode = 'chat';
+    let store = { mode: 'chat', chat: [], code: [] };
+    let busy = false;
+    let controller = null;
+    let previewCode = '';
+
+    try {
+        const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+        if (raw && typeof raw === 'object') {
+            store.chat = Array.isArray(raw.chat) ? raw.chat : [];
+            store.code = Array.isArray(raw.code) ? raw.code : [];
+            mode = raw.mode === 'code' ? 'code' : 'chat';
+        }
+    } catch (_) { /* storage kosong / diblokir */ }
+
+    const save = () => {
+        try {
+            store.mode = mode;
+            const trim = (a) => a.slice(-MAX_STORED).map(({ role, content, error }) => ({ role, content, error: !!error }));
+            localStorage.setItem(STORE_KEY, JSON.stringify({ mode, chat: trim(store.chat), code: trim(store.code) }));
+        } catch (_) { /* abaikan */ }
+    };
+
+    /* ---------- DOM ---------- */
+    const $ = (id) => document.getElementById(id);
+    const chatEl = $('chat'), scroller = $('scroller'), input = $('input'), sendBtn = $('send-btn');
+    const modeChat = $('mode-chat'), modeCode = $('mode-code'), clearBtn = $('clear-btn');
+    const modal = $('preview-modal'), frame = $('preview-frame');
+
+    /* ---------- Markdown ---------- */
+    const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const highlight = (code, lang) => {
+        try {
+            if (lang && hljs.getLanguage(lang)) return hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
+        } catch (_) { /* fallthrough */ }
+        return escapeHtml(code);
+    };
+
+    const defaultFileName = (lang) => {
+        const ext = EXT_BY_LANG[(lang || '').toLowerCase()];
+        const base = { html: 'index', css: 'style', js: 'script', ts: 'main', py: 'main', cpp: 'main', c: 'main', java: 'Main', sh: 'script', json: 'data', md: 'README' }[ext] || 'code';
+        return ext ? base + '.' + ext : 'code.txt';
+    };
+
+    const codeRenderer = (code, info) => {
+        const [left, fileRaw] = String(info || '').split('|');
+        const lang = (left || '').trim().split(/\s+/)[0].toLowerCase();
+        const file = (fileRaw || '').trim() || defaultFileName(lang);
+        const canPreview = lang === 'html' || lang === 'htm' || lang === 'svg' || /\.(html?|svg)$/i.test(file);
+        return '<div class="codeblock" data-lang="' + escapeHtml(lang) + '" data-file="' + escapeHtml(file) + '">' +
+            '<div class="cb-head"><span class="cb-name">' + escapeHtml(file) + '</span><div class="cb-actions">' +
+            (canPreview ? '<button class="cb-btn primary" data-act="preview">Preview</button>' : '') +
+            '<button class="cb-btn" data-act="copy">Salin</button>' +
+            '<button class="cb-btn" data-act="download">Unduh</button>' +
+            '</div></div><pre><code class="hljs">' + highlight(code, lang) + '</code></pre></div>';
+    };
+    marked.use({ renderer: { code: codeRenderer }, gfm: true, breaks: false });
+
+    DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+        if (node.tagName === 'A') {
+            node.setAttribute('target', '_blank');
+            node.setAttribute('rel', 'noopener noreferrer');
+        }
+    });
+
+    // Cari nama file dari heading/paragraf pendek tepat sebelum code block
+    const toHtml = (text) => {
+        const tokens = marked.lexer(text);
+        let prev = null;
+        for (const t of tokens) {
+            if (t.type === 'space') continue;
+            if (t.type === 'code') {
+                let file = '';
+                if (prev && (prev.type === 'heading' || prev.type === 'paragraph') && prev.text && prev.text.length < 90) {
+                    const m = prev.text.replace(/[`*_]/g, '').match(FILE_RE);
+                    if (m) file = m[1];
+                }
+                t.lang = (t.lang || '') + '|' + file;
+            }
+            prev = t;
+        }
+        return DOMPurify.sanitize(marked.parser(tokens));
+    };
+
+    /* ---------- Rendering ---------- */
+    const nearBottom = () => scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 140;
+    const scrollDown = (force) => { if (force || nearBottom()) scroller.scrollTop = scroller.scrollHeight; };
+
+    const userBubble = (text) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'flex justify-end msg-in';
+        const b = document.createElement('div');
+        b.className = 'max-w-[85%] px-4 py-2.5 rounded-2xl rounded-br-md bg-white/10 border border-white/10 text-[15px] leading-relaxed text-white whitespace-pre-wrap break-words';
+        b.textContent = text;
+        wrap.appendChild(b);
+        return wrap;
+    };
+
+    const assistantBlock = (idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'msg-in';
+        wrap.dataset.idx = idx;
+        wrap.innerHTML = '<div class="md"></div><div class="msg-actions"></div>';
+        return wrap;
+    };
+
+    const paintAssistant = (wrap, msg, streaming, thinking) => {
+        const body = wrap.querySelector('.md');
+        const actions = wrap.querySelector('.msg-actions');
+        if (!msg.content) {
+            body.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>' + (thinking ? '<span class="text-xs text-zinc-500 ml-2">Berpikir...</span>' : '');
+            actions.innerHTML = '';
+            return;
+        }
+        body.innerHTML = toHtml(msg.content);
+        actions.innerHTML = '';
+        if (streaming) return;
+
+        const copyAll = document.createElement('button');
+        copyAll.className = 'cb-btn';
+        copyAll.dataset.act = 'copy-all';
+        copyAll.textContent = 'Salin jawaban';
+        actions.appendChild(copyAll);
+
+        if (body.querySelectorAll('.codeblock').length >= 2) {
+            const zip = document.createElement('button');
+            zip.className = 'cb-btn primary';
+            zip.dataset.act = 'zip';
+            zip.textContent = 'Unduh semua (.zip)';
+            actions.appendChild(zip);
+        }
+    };
+
+    const emptyState = () => {
+        const w = document.createElement('div');
+        w.className = 'flex flex-col items-center text-center pt-8 sm:pt-16 msg-in';
+        const isCode = mode === 'code';
+        w.innerHTML =
+            '<div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-5 text-white">' +
+            '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+            (isCode ? '<path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/>' : '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>') +
+            '</svg></div>' +
+            '<h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">' + (isCode ? 'Mode Coding' : 'Sky AI') + '</h1>' +
+            '<p class="text-sm text-zinc-400 max-w-sm mb-6">' +
+            (isCode ? 'Jelasin apa yang mau dibuat. Hasilnya berupa file lengkap yang bisa di-preview, disalin, dan diunduh.' : 'Tanya apa aja, ngobrol santai, atau minta bantuan soal ide dan konsep.') +
+            '</p><div class="flex flex-col gap-2 w-full max-w-md"></div>';
+        const list = w.lastElementChild;
+        SUGGESTIONS[mode].forEach((s) => {
+            const b = document.createElement('button');
+            b.className = 'chip';
+            b.textContent = s;
+            b.addEventListener('click', () => send(s));
+            list.appendChild(b);
+        });
+        return w;
+    };
+
+    const renderAll = () => {
+        chatEl.innerHTML = '';
+        const msgs = store[mode];
+        if (!msgs.length) chatEl.appendChild(emptyState());
+        msgs.forEach((m, i) => {
+            if (m.role === 'user') chatEl.appendChild(userBubble(m.content));
+            else {
+                const blk = assistantBlock(i);
+                chatEl.appendChild(blk);
+                paintAssistant(blk, m, false);
+            }
+        });
+        scrollDown(true);
+    };
+
+    const setUi = () => {
+        modeChat.classList.toggle('active', mode === 'chat');
+        modeCode.classList.toggle('active', mode === 'code');
+        modeChat.disabled = modeCode.disabled = busy;
+        clearBtn.disabled = busy;
+        input.placeholder = PLACEHOLDER[mode];
+        sendBtn.innerHTML = busy ? ICON_STOP : ICON_SEND;
+        sendBtn.setAttribute('aria-label', busy ? 'Berhenti' : 'Kirim');
+        sendBtn.disabled = !busy && !input.value.trim();
+    };
+
+    const autosize = () => {
+        input.style.height = 'auto';
+        input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+    };
+
+    /* ---------- Streaming ---------- */
+    async function readSSE(res, onDelta, onThinking) {
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = '';
+        for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            let i;
+            while ((i = buf.indexOf('\n')) >= 0) {
+                const line = buf.slice(0, i).trim();
+                buf = buf.slice(i + 1);
+                if (!line.startsWith('data:')) continue;
+                const data = line.slice(5).trim();
+                if (data === '[DONE]') return;
+                try {
+                    const d = JSON.parse(data).choices?.[0]?.delta;
+                    if (d?.content) onDelta(d.content);
+                    else if (d?.reasoning_content) onThinking();
+                } catch (_) { /* chunk setengah jadi, skip */ }
+            }
+        }
+    }
+
+    async function send(text) {
+        text = (text || '').trim();
+        if (busy || !text) return;
+
+        const msgs = store[mode];
+        const history = msgs.filter((m) => !m.error).map(({ role, content }) => ({ role, content }));
+        history.push({ role: 'user', content: text });
+
+        msgs.push({ role: 'user', content: text });
+        const reply = { role: 'assistant', content: '' };
+        msgs.push(reply);
+
+        if (chatEl.firstElementChild && !chatEl.querySelector('.md')) chatEl.innerHTML = '';
+        chatEl.appendChild(userBubble(text));
+        const blk = assistantBlock(msgs.length - 1);
+        chatEl.appendChild(blk);
+        paintAssistant(blk, reply, true, false);
+        scrollDown(true);
+
+        input.value = '';
+        autosize();
+        busy = true;
+        controller = new AbortController();
+        setUi();
+        save();
+
+        let raf = 0;
+        const repaint = () => {
+            if (raf) return;
+            raf = requestAnimationFrame(() => {
+                raf = 0;
+                const stick = nearBottom();
+                paintAssistant(blk, reply, true, false);
+                if (stick) scrollDown(true);
+            });
+        };
+
+        try {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode, model: (document.getElementById('model-select')?.value || 'deepseek-v4.1-flash-1017'), messages: history }),
+                signal: controller.signal
+            });
+
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                throw new Error(err.error || 'Server error (' + res.status + ')');
+            }
+
+            const type = res.headers.get('content-type') || '';
+            if (type.includes('text/event-stream')) {
+                await readSSE(res, (d) => { reply.content += d; repaint(); }, () => {
+                    if (!reply.content) paintAssistant(blk, reply, true, true);
+                });
+            } else {
+                const j = await res.json();
+                reply.content = j.choices?.[0]?.message?.content || '';
+            }
+            if (!reply.content.trim()) reply.content = '_Respon kosong. Coba kirim ulang._';
+        } catch (e) {
+            if (e.name === 'AbortError') {
+                if (!reply.content) {
+                    msgs.splice(msgs.indexOf(reply), 1);
+                    blk.remove();
+                }
+            } else {
+                const note = e.message === 'Failed to fetch'
+                    ? 'Gagal nyambung ke server. Cek koneksi atau pastikan API sudah ke-deploy.'
+                    : e.message;
+                reply.content = (reply.content ? reply.content + '\n\n' : '') + '⚠️ ' + note;
+                reply.error = true;
+            }
+        } finally {
+            if (raf) cancelAnimationFrame(raf);
+            busy = false;
+            controller = null;
+            if (blk.isConnected) paintAssistant(blk, reply, false);
+            setUi();
+            save();
+            scrollDown(false);
+        }
+    }
+
+    /* ---------- Actions (copy / download / preview / zip) ---------- */
+    const copyText = async (text) => {
+        try {
+            await navigator.clipboard.writeText(text);
+        } catch (_) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.cssText = 'position:fixed;opacity:0;font-size:16px';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (__) { /* abaikan */ }
+            ta.remove();
+        }
+    };
+
+    const flash = (btn, label) => {
+        const old = btn.textContent;
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = old; }, 1400);
+    };
+
+    const downloadBlob = (blob, name) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+    };
+
+    // ZIP sederhana (tanpa kompresi) biar ga butuh library
+    const CRC_T = (() => {
+        const t = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+            let c = n;
+            for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+            t[n] = c >>> 0;
+        }
+        return t;
+    })();
+    const crc32 = (b) => {
+        let c = 0xFFFFFFFF;
+        for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+    };
+    const u16 = (n) => [n & 255, (n >>> 8) & 255];
+    const u32 = (n) => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+
+    const makeZip = (files) => {
+        const enc = new TextEncoder();
+        const parts = [], central = [];
+        let offset = 0;
+        files.forEach((f) => {
+            const name = enc.encode(f.name), data = enc.encode(f.content);
+            const crc = crc32(data), size = data.length;
+            const local = new Uint8Array([0x50, 0x4b, 3, 4, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21),
+                ...u32(crc), ...u32(size), ...u32(size), ...u16(name.length), ...u16(0)]);
+            parts.push(local, name, data);
+            central.push(new Uint8Array([0x50, 0x4b, 1, 2, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21),
+                ...u32(crc), ...u32(size), ...u32(size), ...u16(name.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0),
+                ...u32(0), ...u32(offset)]), name);
+            offset += local.length + name.length + size;
+        });
+        const cdSize = central.reduce((n, a) => n + a.length, 0);
+        const end = new Uint8Array([0x50, 0x4b, 5, 6, ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length),
+            ...u32(cdSize), ...u32(offset), ...u16(0)]);
+        return new Blob([...parts, ...central, end], { type: 'application/zip' });
+    };
+
+    const uniqueName = (name, used) => {
+        let n = name, i = 2;
+        const dot = name.lastIndexOf('.');
+        const base = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : '';
+        while (used.has(n)) n = base + '-' + i++ + ext;
+        used.add(n);
+        return n;
+    };
+
+    const openPreview = (code) => {
+        previewCode = code;
+        frame.srcdoc = code;
+        modal.classList.add('open');
+    };
+    const closePreview = () => {
+        modal.classList.remove('open');
+        frame.srcdoc = '';
+    };
+
+    chatEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const act = btn.dataset.act;
+        const block = btn.closest('.codeblock');
+
+        if (act === 'copy' && block) {
+            copyText(block.querySelector('code').textContent).then(() => flash(btn, 'Tersalin'));
+        } else if (act === 'download' && block) {
+            downloadBlob(new Blob([block.querySelector('code').textContent], { type: 'text/plain;charset=utf-8' }), block.dataset.file);
+        } else if (act === 'preview' && block) {
+            openPreview(block.querySelector('code').textContent);
+        } else if (act === 'copy-all') {
+            const wrap = btn.closest('.msg-in');
+            const m = store[mode][Number(wrap.dataset.idx)];
+            copyText((m && m.content) || wrap.querySelector('.md').innerText).then(() => flash(btn, 'Tersalin'));
+        } else if (act === 'zip') {
+            const used = new Set();
+            const files = [...btn.closest('.msg-in').querySelectorAll('.codeblock')].map((b) => ({
+                name: uniqueName(b.dataset.file, used),
+                content: b.querySelector('code').textContent
+            }));
+            downloadBlob(makeZip(files), 'sky-ai-project.zip');
+        }
+    });
+
+    $('preview-close').addEventListener('click', closePreview);
+    $('preview-newtab').addEventListener('click', () => {
+        const url = URL.createObjectURL(new Blob([previewCode], { type: 'text/html' }));
+        window.open(url, '_blank', 'noopener');
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePreview(); });
+
+    /* ---------- Events ---------- */
+    const switchMode = (m) => {
+        if (busy || m === mode) return;
+        mode = m;
+        save();
+        renderAll();
+        setUi();
+    };
+    modeChat.addEventListener('click', () => switchMode('chat'));
+    modeCode.addEventListener('click', () => switchMode('code'));
+
+    clearBtn.addEventListener('click', () => {
+        if (busy || !store[mode].length) return;
+        if (confirm('Hapus percakapan mode ' + (mode === 'code' ? 'Code' : 'Chat') + '?')) {
+            store[mode] = [];
+            save();
+            renderAll();
+        }
+    });
+
+    sendBtn.addEventListener('click', () => {
+        if (busy) { controller && controller.abort(); return; }
+        send(input.value);
+    });
+
+    input.addEventListener('input', () => { autosize(); setUi(); });
+    input.addEventListener('keydown', (e) => {
+        // Enter kirim di desktop; di HP Enter = baris baru
+        const desktop = window.matchMedia('(pointer: fine)').matches;
+        if (e.key === 'Enter' && !e.shiftKey && desktop && !e.isComposing) {
+            e.preventDefault();
+            send(input.value);
+        }
+    });
+
+    /* ---------- Init ---------- */
+    renderAll();
+    setUi();
+})();
+</script>
+</body>
+</html>

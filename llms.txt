@@ -1,0 +1,32 @@
+# Sky (SkyDev) — Independent Software Developer
+
+> Sky is an independent self-taught software developer based in Indonesia, building production-ready web applications, developer APIs, automation bots, and native Android apps.
+
+- Official Portfolio: https://skydev.cyou
+- GitHub: https://github.com/skyyy0
+- Telegram: https://t.me/sekaynotdev (@sekaynotdev)
+- Contact Email: hello@skaydev.qqc.me
+
+## Core Skills & Tech Stack
+- Frontend & Web: HTML, CSS, JavaScript, TypeScript, React 19, Tailwind CSS
+- Backend & Scripting: Node.js, Python, Flask, Express 4, C++, Vercel Serverless Functions
+- Mobile: Kotlin, Jetpack Compose (Android)
+- Environment: Linux, Termux, Docker
+
+## Featured Projects & Products
+
+- **KlipClean (Pinned)** (https://klipclean.skydev.my.id/): Multi-platform video and MP3 downloader supporting 18+ platforms, equipped with a public REST API for developers.
+- **FieldCast** (https://fieldcast.skydev.cyou/): Live football matches and all TV channels streaming web platform.
+- **Audixify** (https://audixify.skydev.my.id/): Free, ad-free web music streaming platform built as the successor to Noxa for uninterrupted audio listening.
+- **Sky AI** (https://skydev.cyou/chat.html): Dual-mode AI web assistant powered by multiple models (DeepSeek v4.1 Flash, MiniMax M4, Claude Opus 5.5, Gemini 4 Carbon) with live HTML preview and ZIP export.
+- **Noxa for Android** (https://appteka.store/app/82er337347): Native Android music streaming application built with Kotlin and Jetpack Compose.
+- **Noxa Web** (https://noxa.up.railway.app): Web-based music streaming platform built with Python Flask.
+- **KABAR.ID** (https://kabarid.up.railway.app): Indonesian news aggregation portal built with Python for clean article reading.
+- **Reaction** (https://reaction.skydev.cyou/): Web dashboard to send reactions and manage polls on WhatsApp channels.
+- **Sky Downloader** (https://sky-downloader.netlify.app): Fast media downloader supporting TikTok, Instagram, and YouTube videos.
+- **IQC Generator** (https://skyiqcgenerator.netlify.app/): Web utility tool to automate IQC generation workflows.
+- **Foto Kita Blur** (https://fotokitablur.skyvibes.my.id/): Web-based photo editor for applying artistic blur effects.
+- **Netflix Token Generator** (https://netflix.skydev.my.id/): Lightweight web utility for generating Netflix tokens.
+
+## Achievements
+- 2x International Online Hackathon Certificates (https://skydev.cyou/#certificates)
