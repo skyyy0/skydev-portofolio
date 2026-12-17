@@ -38,7 +38,7 @@ Situs ini dioptimalkan penuh untuk **SEO & AI Search Indexing** (JSON-LD Schema 
 
 ## 🤖 Sky AI — Multi-Model & Rate Limiting
 
-Endpoint serverless Vercel (`/api/chat.js`) terhubung ke provider OpenAI-compatible **`https://bansos.gratis/v1`** dengan proteksi rate limit **per model & per IP**:
+Endpoint serverless Vercel (`/api/chat.js`) terhubung ke provider OpenAI-compatible **``** dengan proteksi rate limit **per model & per IP**:
 
 | Model ID | Status | Rate Limit (per IP / 10 mnt) |
 | :--- | :--- | :--- |
