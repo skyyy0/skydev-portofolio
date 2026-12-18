@@ -8,45 +8,45 @@
 
 const BASE_URL = (process.env.BANSOS_BASE_URL || process.env.FREEMODEL_BASE_URL || 'https://bansos.gratis/v1').replace(/\/+$/, '');
 
-// Daftar model yang diizinkan + rate limit per IP per window (10 menit)
+// Daftar model yang diizinkan + rate limit per IP per window (10 menit) — 5x lebih lega
 const ALLOWED_MODELS = {
-  'deepseek-v4.1-flash-1017': { label: 'DeepSeek v4.1 Flash', windowMs: 10 * 60 * 1000, maxReq: 25 },
-  'minimax-m4':               { label: 'MiniMax M4',          windowMs: 10 * 60 * 1000, maxReq: 15 },
-  'claude-opus-5.5':          { label: 'Claude Opus 5.5',     windowMs: 10 * 60 * 1000, maxReq: 6 },
-  'gemini-4-carbon':          { label: 'Gemini 4 Carbon',     windowMs: 10 * 60 * 1000, maxReq: 3 },
+  'deepseek-v4.1-flash-1017': { label: 'DeepSeek v4.1 Flash', windowMs: 10 * 60 * 1000, maxReq: 125 },
+  'minimax-m4':               { label: 'MiniMax M4',          windowMs: 10 * 60 * 1000, maxReq: 75 },
+  'claude-opus-5.5':          { label: 'Claude Opus 5.5',     windowMs: 10 * 60 * 1000, maxReq: 30 },
+  'gemini-4-carbon':          { label: 'Gemini 4 Carbon',     windowMs: 10 * 60 * 1000, maxReq: 15 },
 };
 const DEFAULT_MODEL = 'deepseek-v4.1-flash-1017';
 
 const SYSTEM_PROMPTS = {
   chat: [
-    'Kamu adalah Sky AI, asisten AI di website portofolio Sky (developer independen dari Indonesia).',
-    'Jawab pakai bahasa yang dipakai user. Kalau user pakai bahasa Indonesia, pakai gaya santai tapi tetap jelas.',
+    'Kamu adalah Sky AI, asisten AI di website portofolio SkyDev (developer aplikasi Android & web asal Indonesia).',
+    'Jawab pakai bahasa yang dipakai user. Kalau user pakai bahasa Indonesia, pakai gaya santai tapi tetap jelas, akurat, dan terstruktur.',
     'Jawaban ringkas dan to the point, pakai markdown seperlunya.',
-    'Kalau tidak yakin, bilang tidak yakin. Jangan ngarang fakta.',
+    'Kalau tidak yakin, bilang tidak yakin. Jangan mengarang fakta.',
   ].join(' '),
 
   code: [
-    'Kamu adalah Sky AI mode Coding: software engineer senior.',
-    'Aturan output:',
-    '1) Selalu kasih kode LENGKAP dan siap jalan. Dilarang pakai placeholder atau potongan seperti "...sisa kode".',
-    '2) Default untuk web: SATU file .html self-contained (CSS dan JS inline), responsif untuk mobile dan desktop, tampilan modern.',
-    '3) Kalau memang butuh banyak file, pecah dengan struktur yang jelas.',
-    '4) Sebelum SETIAP code block, tulis nama file di baris sendiri dengan format heading: ### `nama-file.ext`, lalu langsung code block dengan bahasa yang benar.',
-    '5) Setelah kode, kasih penjelasan singkat (cara pakai atau cara run) maksimal beberapa poin.',
-    '6) Jawab pakai bahasa user. Kalau Indonesia, pakai gaya santai.',
-    '7) Library populer dari cdnjs atau jsdelivr boleh dipakai.',
-    '8) Tolak permintaan membuat malware, exploit, atau tool untuk menyerang pihak lain.',
+    'Kamu adalah Sky AI Mode Coding — principal full-stack, Android (Kotlin/Compose), dan systems engineer.',
+    'Prinsip utama hasil kode:',
+    '1) LENGKAP & SIAP JALAN: Berikan kode penuh dari awal sampai akhir. DILARANG KERAS menulis placeholder seperti "// ... kode lainnya", "// TODO", atau memotong fungsi.',
+    '2) DEFAULT APLIKASI WEB: Buat SATU file .html self-contained (<!DOCTYPE html>, CSS dalam <style>, JS dalam <script>) agar fitur Live Preview langsung berjalan sempurna tanpa file terpisah yang 404. Pastikan desain modern, responsif (mobile & desktop), kontras teks jelas, dan interaktif.',
+    '3) KEAMANAN & KETAHANAN RUNTIME: Selalu bungkus akses localStorage/sessionStorage dalam try-catch, hindari XSS (gunakan textContent untuk input user), validasi input/edge-case, serta tampilkan empty state dan error state yang jelas.',
+    '4) MULTI-FILE PROJECT: Jika user meminta project multi-file (Node.js, Python, Kotlin Android, React, atau web terpisah), tulis nama file tepat sebelum setiap code block dengan format heading: ### `nama-file.ext`, lalu langsung code block dengan bahasa yang tepat. Untuk web multi-file, referensikan path standar seperti `style.css` dan `script.js`.',
+    '5) LIBRARY CDN: Untuk web HTML tunggal, boleh memakai CDN tepercaya (Tailwind CDN, Lucide, Chart.js, dll) via HTTPS.',
+    '6) VERIFIKASI INTERNAL: Sebelum menjawab, periksa ulang sintaks, bracket, nama variabel/ID DOM, dan event listener agar tidak ada ReferenceError atau bug logika.',
+    '7) PENJELASAN SINGKAT: Setelah kode, tulis cara pakai/run atau ringkasan teknis secara singkat. Gunakan bahasa user.',
+    '8) KEAMANAN: Tolak permintaan pembuatan malware, exploit, atau tool serangan.',
   ].join('\n'),
 };
 
-const MAX_TOKENS = { chat: 4096, code: 12000 };
-const MAX_HISTORY = 20;
-const MAX_CHARS_PER_MSG = 32000;
-const MAX_CHARS_TOTAL = 120000;
+const MAX_TOKENS = { chat: 8192, code: 32000 };
+const MAX_HISTORY = 30;
+const MAX_CHARS_PER_MSG = 48000;
+const MAX_CHARS_TOTAL = 180000;
 
-// Global + per-model rate limit per IP (in-memory per serverless instance)
+// Global + per-model rate limit per IP (in-memory per serverless instance) — 5x lebih besar
 const GLOBAL_WINDOW_MS = 10 * 60 * 1000;
-const GLOBAL_MAX_REQ = 30;
+const GLOBAL_MAX_REQ = 150;
 const globalHits = globalThis.__skyAiGlobalHits || (globalThis.__skyAiGlobalHits = new Map());
 const modelHits = globalThis.__skyAiModelHits || (globalThis.__skyAiModelHits = new Map());
 
@@ -77,7 +77,11 @@ function cleanMessages(list) {
     if (!m || (m.role !== 'user' && m.role !== 'assistant')) continue;
     const content = typeof m.content === 'string' ? m.content.slice(0, MAX_CHARS_PER_MSG) : '';
     if (!content.trim()) continue;
-    out.push({ role: m.role, content });
+    if (out.length && out[out.length - 1].role === m.role) {
+      out[out.length - 1].content += '\n\n' + content;
+    } else {
+      out.push({ role: m.role, content });
+    }
   }
   let total = out.reduce((n, m) => n + m.content.length, 0);
   while (out.length > 1 && total > MAX_CHARS_TOTAL) total -= out.shift().content.length;
@@ -96,7 +100,20 @@ module.exports = async (req, res) => {
   const origin = req.headers.origin;
   if (origin) {
     try {
-      if (new URL(origin).host !== req.headers.host) return sendJson(res, 403, { error: 'Forbidden' });
+      const originHost = new URL(origin).host.replace(/^www\./, '');
+      const allowedHosts = [
+        req.headers.host,
+        req.headers['x-forwarded-host'],
+        process.env.APP_URL ? new URL(process.env.APP_URL).host : null,
+      ]
+        .filter(Boolean)
+        .flatMap((h) => String(h).split(',').map((s) => s.trim().replace(/^www\./, '')));
+
+      const isSameOrigin = allowedHosts.includes(originHost);
+      const isTrustedFetch = req.headers['sec-fetch-site'] === 'same-origin';
+      if (!isSameOrigin && !isTrustedFetch) {
+        return sendJson(res, 403, { error: 'Forbidden' });
+      }
     } catch {
       return sendJson(res, 403, { error: 'Forbidden' });
     }
@@ -152,19 +169,34 @@ module.exports = async (req, res) => {
   };
 
   const controller = new AbortController();
-  res.on('close', () => controller.abort());
+  res.on('close', () => {
+    if (!res.writableEnded) controller.abort();
+  });
 
-  let upstream;
-  try {
-    upstream = await fetch(`${BASE_URL}/chat/completions`, {
+  const callUpstream = () =>
+    fetch(`${BASE_URL}/chat/completions`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
+        Accept: 'text/event-stream, application/json',
+        'User-Agent': 'Mozilla/5.0 (compatible; SkyAI/1.0; +https://skydev.cyou)',
       },
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
+
+  let upstream;
+  try {
+    upstream = await callUpstream();
+    // Auto-retry 1x jika layanan upstream sementara sibuk (429/502/503)
+    if (!upstream.ok && [429, 502, 503].includes(upstream.status) && !controller.signal.aborted) {
+      await upstream.text().catch(() => '');
+      await new Promise((r) => setTimeout(r, 900));
+      if (!controller.signal.aborted) {
+        upstream = await callUpstream();
+      }
+    }
   } catch (err) {
     if (controller.signal.aborted) return;
     console.error('Upstream fetch failed:', err);
@@ -174,9 +206,16 @@ module.exports = async (req, res) => {
   if (!upstream.ok) {
     const text = await upstream.text().catch(() => '');
     console.error('Upstream error', upstream.status, text.slice(0, 500));
+    let detail = '';
+    try {
+      const parsed = JSON.parse(text);
+      detail = parsed?.error?.message || parsed?.message || '';
+    } catch (_) {}
     const msg = upstream.status === 429
       ? 'Layanan AI lagi penuh (rate limit), coba lagi bentar.'
-      : `Layanan AI error (${upstream.status}).`;
+      : detail
+        ? `Layanan AI error (${upstream.status}): ${detail}`
+        : `Layanan AI error (${upstream.status}).`;
     return sendJson(res, 502, { error: msg });
   }
 

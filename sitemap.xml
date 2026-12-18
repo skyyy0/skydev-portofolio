@@ -1,10 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://skydev.cyou/</loc>
     <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/dnxjhd4ii/image/upload/v1791629123/1783606840288_2_yt5d35.jpg</image:loc>
+      <image:title>SkyDev (Sky) — Independent Full-Stack &amp; Android Developer Asal Indonesia</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/dnxjhd4ii/image/upload/v1797501451/IMG-20260925-WA0387_2_kghrpk.jpg</image:loc>
+      <image:title>Hackathon Certificate #1 — SkyDev</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/dnxjhd4ii/image/upload/v1797501428/file_00000000c6608211a61e2a700072c153_nenfm0.png</image:loc>
+      <image:title>Hackathon Certificate #2 — SkyDev</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://skydev.cyou/chat.html</loc>

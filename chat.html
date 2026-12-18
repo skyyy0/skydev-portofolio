@@ -4,12 +4,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#050505">
-    <title>Sky AI | Chat & Code</title>
-    <meta name="description" content="Chat dengan AI atau pakai mode coding untuk generate file kode lengkap, langsung dari browser.">
+    <title>Sky AI by SkyDev — AI Chat &amp; Code Generator</title>
+    <meta name="description" content="Sky AI oleh SkyDev (developer asal Indonesia): chat dengan AI atau gunakan mode coding untuk generate file kode lengkap dengan live preview dan ekspor ZIP.">
+    <meta name="author" content="SkyDev (Sky)">
+    <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://skydev.cyou/chat.html">
-    <meta property="og:title" content="Sky AI | Chat & Code">
-    <meta property="og:description" content="Chat dengan AI dan generate kode lengkap yang bisa di-preview, disalin, dan diunduh.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SkyDev">
+    <meta property="og:url" content="https://skydev.cyou/chat.html">
+    <meta property="og:title" content="Sky AI by SkyDev — AI Chat &amp; Code Generator">
+    <meta property="og:description" content="Asisten AI chat dan coding buatan SkyDev (developer asal Indonesia) dengan live preview HTML dan ekspor proyek ZIP.">
     <meta property="og:image" content="https://cdn.phototourl.com/free/2026-07-09-277252b1-aa37-4d78-a4d9-ae0b5fa05cc5.png">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Sky AI",
+        "url": "https://skydev.cyou/chat.html",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "All",
+        "description": "Asisten chat AI dan generator kode lengkap buatan SkyDev (developer asal Indonesia) dengan fitur live HTML preview dan unduh ZIP.",
+        "author": {
+          "@type": "Person",
+          "@id": "https://skydev.cyou/#person",
+          "name": "SkyDev",
+          "url": "https://skydev.cyou/"
+        }
+      }
+    </script>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -103,9 +125,15 @@
         .chip:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.18); color: #fff; }
 
         /* Preview modal */
-        #preview-modal { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.85); display: none; flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + 8px) 8px calc(env(safe-area-inset-bottom, 0px) + 8px); }
+        #preview-modal { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.9); display: none; flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + 8px) 8px calc(env(safe-area-inset-bottom, 0px) + 8px); }
         #preview-modal.open { display: flex; }
-        #preview-frame { flex: 1; width: 100%; border: 0; border-radius: 12px; background: #fff; }
+        #preview-stage { flex: 1; display: flex; justify-content: center; overflow: hidden; }
+        #preview-frame { height: 100%; width: 100%; border: 0; border-radius: 12px; background: #fff; transition: width .2s ease; }
+        #preview-frame.mobile { width: 390px; max-width: 100%; border: 1px solid rgba(255,255,255,0.18); }
+
+        /* Confirm modal */
+        #confirm-modal { position: fixed; inset: 0; z-index: 110; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; }
+        #confirm-modal.open { display: flex; }
     html, body { overflow-x: hidden; touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
 </style>
 </head>
@@ -128,10 +156,10 @@
                 <option value="deepseek-v4.1-flash-1017" class="bg-zinc-900 text-white">DeepSeek v4.1 Flash</option>
                 <option value="minimax-m4" class="bg-zinc-900 text-white">MiniMax M4</option>
                 <option value="claude-opus-5.5" class="bg-zinc-900 text-white">Claude Opus 5.5</option>
-                <option value="gemini-4-carbon" class="bg-zinc-900 text-white">Gemini 4 Carbon (limit ketat)</option>
+                <option value="gemini-4-carbon" class="bg-zinc-900 text-white">Gemini 4 Carbon</option>
             </select>
 
-            <button id="clear-btn" aria-label="Hapus percakapan" class="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 hover:bg-white/10 hover:text-white transition-all shrink-0">
+            <button id="clear-btn" aria-label="Hapus percakapan" title="Hapus percakapan" class="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 hover:bg-white/10 hover:text-white transition-all shrink-0 disabled:opacity-35 disabled:cursor-not-allowed">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>
             </button>
         </div>
@@ -146,7 +174,7 @@
     <footer class="shrink-0 composer-wrap px-3 sm:px-4 pt-2 bg-gradient-to-t from-[#050505] via-[#050505] to-transparent">
         <div class="max-w-3xl mx-auto">
             <div class="glass rounded-3xl flex items-end gap-2 p-2 pl-4">
-                <textarea id="input" rows="1" maxlength="8000" class="flex-1 bg-transparent outline-none py-2 text-white placeholder-zinc-500" placeholder="Tanya apa aja..."></textarea>
+                <textarea id="input" rows="1" maxlength="24000" class="flex-1 bg-transparent outline-none py-2 text-white placeholder-zinc-500" placeholder="Tanya apa aja..."></textarea>
                 <button id="send-btn" aria-label="Kirim" class="w-10 h-10 shrink-0 rounded-full bg-white text-black flex items-center justify-center hover:bg-zinc-200 transition-all disabled:opacity-40 disabled:cursor-not-allowed"></button>
             </div>
             <p class="text-[11px] text-zinc-600 text-center mt-2">AI bisa salah, cek ulang hasilnya sebelum dipakai.</p>
@@ -156,14 +184,33 @@
 
 <!-- Preview modal -->
 <div id="preview-modal" role="dialog" aria-modal="true" aria-label="Preview">
-    <div class="flex items-center justify-between gap-2 pb-2">
-        <span class="text-sm text-zinc-300 font-medium px-2">Preview</span>
-        <div class="flex gap-2">
-            <button id="preview-newtab" class="cb-btn">Buka di tab baru</button>
-            <button id="preview-close" class="cb-btn primary">Tutup</button>
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
+        <div class="flex items-center gap-2">
+            <span class="text-sm text-zinc-200 font-medium px-2">Preview</span>
+            <span id="preview-filename" class="text-xs font-mono text-zinc-400 hidden sm:inline"></span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <button id="preview-viewport" class="cb-btn" type="button">Mobile</button>
+            <button id="preview-reload" class="cb-btn" type="button">Muat ulang</button>
+            <a id="preview-newtab" href="#" target="_blank" rel="noopener noreferrer" class="cb-btn inline-flex items-center">Tab baru</a>
+            <button id="preview-close" class="cb-btn primary" type="button">Tutup</button>
         </div>
     </div>
-    <iframe id="preview-frame" sandbox="allow-scripts allow-forms allow-modals allow-popups" title="Preview hasil kode"></iframe>
+    <div id="preview-stage">
+        <iframe id="preview-frame" sandbox="allow-scripts allow-forms allow-modals allow-popups" title="Preview hasil kode"></iframe>
+    </div>
+</div>
+
+<!-- Confirm Clear Modal -->
+<div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="glass rounded-2xl p-5 w-full max-w-sm shadow-2xl">
+        <h2 id="confirm-title" class="text-base font-semibold text-white mb-1.5">Hapus percakapan?</h2>
+        <p id="confirm-desc" class="text-sm text-zinc-400 mb-5">Semua riwayat chat di mode ini akan dihapus dari browser.</p>
+        <div class="flex justify-end gap-2">
+            <button id="confirm-cancel" type="button" class="cb-btn">Batal</button>
+            <button id="confirm-ok" type="button" class="cb-btn primary !bg-red-500 !border-red-500 !text-white hover:!bg-red-400">Hapus</button>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -265,14 +312,24 @@
     const codeRenderer = (code, info) => {
         const [left, fileRaw] = String(info || '').split('|');
         const lang = (left || '').trim().split(/\s+/)[0].toLowerCase();
-        const file = (fileRaw || '').trim() || defaultFileName(lang);
-        const canPreview = lang === 'html' || lang === 'htm' || lang === 'svg' || /\.(html?|svg)$/i.test(file);
-        return '<div class="codeblock" data-lang="' + escapeHtml(lang) + '" data-file="' + escapeHtml(file) + '">' +
+        const trimmed = String(code || '').trim();
+        const looksHtml = /^\s*(<!doctype\s+html\b|<html\b|<head\b|<body\b|<div\b|<section\b|<main\b)/i.test(trimmed);
+        const looksSvg = /^\s*<svg\b/i.test(trimmed);
+        const effectiveLang = lang || (looksSvg ? 'svg' : looksHtml ? 'html' : '');
+        const file = (fileRaw || '').trim() || defaultFileName(effectiveLang);
+        const canPreview =
+            effectiveLang === 'html' ||
+            effectiveLang === 'htm' ||
+            effectiveLang === 'svg' ||
+            /\.(html?|svg)$/i.test(file) ||
+            looksHtml ||
+            looksSvg;
+        return '<div class="codeblock" data-lang="' + escapeHtml(effectiveLang) + '" data-file="' + escapeHtml(file) + '">' +
             '<div class="cb-head"><span class="cb-name">' + escapeHtml(file) + '</span><div class="cb-actions">' +
-            (canPreview ? '<button class="cb-btn primary" data-act="preview">Preview</button>' : '') +
-            '<button class="cb-btn" data-act="copy">Salin</button>' +
-            '<button class="cb-btn" data-act="download">Unduh</button>' +
-            '</div></div><pre><code class="hljs">' + highlight(code, lang) + '</code></pre></div>';
+            (canPreview ? '<button type="button" class="cb-btn primary" data-act="preview">Preview</button>' : '') +
+            '<button type="button" class="cb-btn" data-act="copy">Salin</button>' +
+            '<button type="button" class="cb-btn" data-act="download">Unduh</button>' +
+            '</div></div><pre><code class="hljs">' + highlight(code, effectiveLang) + '</code></pre></div>';
     };
     marked.use({ renderer: { code: codeRenderer }, gfm: true, breaks: false });
 
@@ -291,7 +348,7 @@
             if (t.type === 'space') continue;
             if (t.type === 'code') {
                 let file = '';
-                if (prev && (prev.type === 'heading' || prev.type === 'paragraph') && prev.text && prev.text.length < 90) {
+                if (prev && (prev.type === 'heading' || prev.type === 'paragraph') && prev.text && prev.text.length < 120) {
                     const m = prev.text.replace(/[`*_]/g, '').match(FILE_RE);
                     if (m) file = m[1];
                 }
@@ -299,7 +356,10 @@
             }
             prev = t;
         }
-        return DOMPurify.sanitize(marked.parser(tokens));
+        return DOMPurify.sanitize(marked.parser(tokens), {
+            ADD_TAGS: ['button'],
+            ADD_ATTR: ['type', 'data-act', 'data-lang', 'data-file']
+        });
     };
 
     /* ---------- Rendering ---------- */
@@ -394,7 +454,7 @@
         modeChat.classList.toggle('active', mode === 'chat');
         modeCode.classList.toggle('active', mode === 'code');
         modeChat.disabled = modeCode.disabled = busy;
-        clearBtn.disabled = busy;
+        clearBtn.disabled = busy || !store[mode].length;
         input.placeholder = PLACEHOLDER[mode];
         sendBtn.innerHTML = busy ? ICON_STOP : ICON_SEND;
         sendBtn.setAttribute('aria-label', busy ? 'Berhenti' : 'Kirim');
@@ -595,14 +655,95 @@
         return n;
     };
 
-    const openPreview = (code) => {
+    let previewBlobUrl = '';
+    const PREVIEW_SHIM = '<script>(function(){' +
+        'var mem=function(){var s=Object.create(null);return{getItem:function(k){return k in s?s[k]:null},setItem:function(k,v){s[String(k)]=String(v)},removeItem:function(k){delete s[String(k)]},clear:function(){s=Object.create(null)},key:function(i){return Object.keys(s)[i]||null},get length(){return Object.keys(s).length}};};' +
+        'try{window.localStorage.getItem("__test__");}catch(e){try{Object.defineProperty(window,"localStorage",{value:mem(),configurable:true});}catch(_){}}' +
+        'try{window.sessionStorage.getItem("__test__");}catch(e){try{Object.defineProperty(window,"sessionStorage",{value:mem(),configurable:true});}catch(_){}}' +
+        'var showErr=function(msg){if(!msg)return;var id="__sky_preview_err__";var el=document.getElementById(id);if(!el){el=document.createElement("div");el.id=id;el.style.cssText="position:fixed;bottom:10px;left:10px;right:10px;z-index:2147483647;background:#1f1215;color:#fca5a5;border:1px solid #ef4444;border-radius:10px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;";document.body&&document.body.appendChild(el);}el.textContent="Runtime Error: "+msg;};' +
+        'window.addEventListener("error",function(ev){showErr(ev.message||(ev.error&&ev.error.message)||"Unknown script error");});' +
+        'window.addEventListener("unhandledrejection",function(ev){showErr((ev.reason&&ev.reason.message)||String(ev.reason||"Unhandled rejection"));});' +
+        '})();<\/script>';
+
+    const buildPreviewHtml = (block) => {
+        const raw = block.querySelector('code').textContent || '';
+        const lang = (block.dataset.lang || '').toLowerCase();
+        const file = (block.dataset.file || 'index.html');
+        const trimmed = raw.trim();
+
+        let html = raw;
+        if (lang === 'svg' || /\.svg$/i.test(file) || /^\s*<svg\b/i.test(trimmed)) {
+            html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111;padding:16px;box-sizing:border-box;}svg{max-width:100%;height:auto;}</style></head><body>' + raw + '</body></html>';
+        } else if (!/<!doctype\s+html/i.test(trimmed) && !/<html\b/i.test(trimmed)) {
+            html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + raw + '</body></html>';
+        }
+
+        // Gabungkan file CSS & JS dari pesan yang sama agar multi-file preview tetap jalan
+        const msgWrap = block.closest('.msg-in');
+        if (msgWrap) {
+            const siblings = [...msgWrap.querySelectorAll('.codeblock')].filter((b) => b !== block);
+            const cssBlocks = siblings.filter((b) => (b.dataset.lang || '').toLowerCase() === 'css' || /\.css$/i.test(b.dataset.file || ''));
+            const jsBlocks = siblings.filter((b) => ['js', 'javascript'].includes((b.dataset.lang || '').toLowerCase()) || /\.(m?js)$/i.test(b.dataset.file || ''));
+
+            cssBlocks.forEach((b) => {
+                const name = (b.dataset.file || '').split('/').pop();
+                const css = b.querySelector('code').textContent || '';
+                const styleTag = '<style>\n' + css + '\n</style>';
+                const linkRe = name ? new RegExp('<link[^>]+href=["\'](?:\\.\\/)?' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '["\'][^>]*>', 'i') : null;
+                if (linkRe && linkRe.test(html)) {
+                    html = html.replace(linkRe, () => styleTag);
+                } else if (/<\/head>/i.test(html)) {
+                    html = html.replace(/<\/head>/i, () => styleTag + '\n</head>');
+                } else {
+                    html = styleTag + '\n' + html;
+                }
+            });
+
+            jsBlocks.forEach((b) => {
+                const name = (b.dataset.file || '').split('/').pop();
+                const js = b.querySelector('code').textContent || '';
+                const scriptTag = '<script>\n' + js.replace(/<\/script>/gi, '<\\/script>') + '\n<\/script>';
+                const srcRe = name ? new RegExp('<script[^>]+src=["\'](?:\\.\\/)?' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '["\'][^>]*>\\s*<\\/script>', 'i') : null;
+                if (srcRe && srcRe.test(html)) {
+                    html = html.replace(srcRe, () => scriptTag);
+                } else if (/<\/body>/i.test(html)) {
+                    html = html.replace(/<\/body>/i, () => scriptTag + '\n</body>');
+                } else {
+                    html += '\n' + scriptTag;
+                }
+            });
+        }
+
+        // Inject storage shim & runtime error catcher tepat di awal <head>
+        if (/<head[^>]*>/i.test(html)) {
+            html = html.replace(/<head[^>]*>/i, (m) => m + '\n' + PREVIEW_SHIM);
+        } else if (/<html[^>]*>/i.test(html)) {
+            html = html.replace(/<html[^>]*>/i, (m) => m + '\n<head>' + PREVIEW_SHIM + '</head>');
+        } else {
+            html = PREVIEW_SHIM + '\n' + html;
+        }
+        return html;
+    };
+
+    const openPreview = (code, filename) => {
         previewCode = code;
+        if (previewBlobUrl) {
+            URL.revokeObjectURL(previewBlobUrl);
+            previewBlobUrl = '';
+        }
+        previewBlobUrl = URL.createObjectURL(new Blob([previewCode], { type: 'text/html;charset=utf-8' }));
+        $('preview-newtab').href = previewBlobUrl;
+        $('preview-filename').textContent = filename || '';
         frame.srcdoc = code;
         modal.classList.add('open');
     };
     const closePreview = () => {
         modal.classList.remove('open');
         frame.srcdoc = '';
+        if (previewBlobUrl) {
+            URL.revokeObjectURL(previewBlobUrl);
+            previewBlobUrl = '';
+        }
     };
 
     chatEl.addEventListener('click', (e) => {
@@ -616,7 +757,7 @@
         } else if (act === 'download' && block) {
             downloadBlob(new Blob([block.querySelector('code').textContent], { type: 'text/plain;charset=utf-8' }), block.dataset.file);
         } else if (act === 'preview' && block) {
-            openPreview(block.querySelector('code').textContent);
+            openPreview(buildPreviewHtml(block), block.dataset.file);
         } else if (act === 'copy-all') {
             const wrap = btn.closest('.msg-in');
             const m = store[mode][Number(wrap.dataset.idx)];
@@ -632,12 +773,42 @@
     });
 
     $('preview-close').addEventListener('click', closePreview);
-    $('preview-newtab').addEventListener('click', () => {
-        const url = URL.createObjectURL(new Blob([previewCode], { type: 'text/html' }));
-        window.open(url, '_blank', 'noopener');
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    $('preview-reload').addEventListener('click', () => {
+        if (!previewCode) return;
+        frame.srcdoc = '';
+        requestAnimationFrame(() => { frame.srcdoc = previewCode; });
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePreview(); });
+    $('preview-viewport').addEventListener('click', (e) => {
+        const isMobile = frame.classList.toggle('mobile');
+        e.currentTarget.textContent = isMobile ? 'Desktop' : 'Mobile';
+    });
+
+    /* ---------- Confirm Clear Modal ---------- */
+    const confirmModal = $('confirm-modal');
+    const openConfirm = () => {
+        $('confirm-desc').textContent = 'Semua riwayat percakapan di mode ' + (mode === 'code' ? 'Code' : 'Chat') + ' akan dihapus dari browser.';
+        confirmModal.classList.add('open');
+    };
+    const closeConfirm = () => confirmModal.classList.remove('open');
+
+    $('confirm-cancel').addEventListener('click', closeConfirm);
+    confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) closeConfirm();
+    });
+    $('confirm-ok').addEventListener('click', () => {
+        store[mode] = [];
+        save();
+        renderAll();
+        setUi();
+        closeConfirm();
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (confirmModal.classList.contains('open')) closeConfirm();
+            else closePreview();
+        }
+    });
 
     /* ---------- Events ---------- */
     const switchMode = (m) => {
@@ -652,11 +823,7 @@
 
     clearBtn.addEventListener('click', () => {
         if (busy || !store[mode].length) return;
-        if (confirm('Hapus percakapan mode ' + (mode === 'code' ? 'Code' : 'Chat') + '?')) {
-            store[mode] = [];
-            save();
-            renderAll();
-        }
+        openConfirm();
     });
 
     sendBtn.addEventListener('click', () => {
