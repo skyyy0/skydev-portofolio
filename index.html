@@ -23,6 +23,15 @@
   <link rel="alternate" hreflang="en" href="https://skydev.cyou/" />
   <link rel="alternate" hreflang="x-default" href="https://skydev.cyou/" />
 
+  <!-- ===================== Favicons / Site Icons ===================== -->
+  <meta name="theme-color" content="#050505" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="profile" />
   <meta property="og:locale" content="id_ID" />
@@ -34,11 +43,10 @@
     property="og:description"
     content="Kenali siapa itu SkyDev (Sky / sekaynotdev), software developer independen asal Indonesia pembuat KlipClean, Audixify, FieldCast, Noxa, dan Sky AI."
   />
-  <meta
-    property="og:image"
-    content="https://res.cloudinary.com/dnxjhd4ii/image/upload/v1791629123/1783606840288_2_yt5d35.jpg"
-  />
-  <meta property="og:image:alt" content="SkyDev (Sky) — Developer Asal Indonesia" />
+  <meta property="og:image" content="https://skydev.cyou/assets/skydev-og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="SkyDev — Billboard Pixel Art Gunung Fuji &amp; Sakura" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
@@ -48,10 +56,8 @@
     name="twitter:description"
     content="Profil resmi SkyDev (Sky), independent full-stack & Android developer asal Indonesia di balik KlipClean, Audixify, FieldCast, Noxa, dan Sky AI."
   />
-  <meta
-    name="twitter:image"
-    content="https://res.cloudinary.com/dnxjhd4ii/image/upload/v1791629123/1783606840288_2_yt5d35.jpg"
-  />
+  <meta name="twitter:image" content="https://skydev.cyou/assets/skydev-og.jpg" />
+  <meta name="twitter:image:alt" content="SkyDev — Billboard Pixel Art Gunung Fuji &amp; Sakura" />
 
   <!-- ===================== Structured Data (JSON-LD) ===================== -->
   <script type="application/ld+json">
@@ -78,7 +84,13 @@
           "mainEntity": { "@id": "https://skydev.cyou/#person" },
           "about": { "@id": "https://skydev.cyou/#person" },
           "inLanguage": ["id", "en"],
-          "dateModified": "2026-12-17"
+          "dateModified": "2026-12-19",
+          "primaryImageOfPage": {
+            "@type": "ImageObject",
+            "url": "https://skydev.cyou/assets/skydev-og.jpg",
+            "width": 1200,
+            "height": 630
+          }
         },
         {
           "@type": "Person",
@@ -86,7 +98,11 @@
           "name": "SkyDev",
           "alternateName": ["Sky", "SkyDev Indonesia", "Sky Developer", "sekaynotdev", "skyyy0"],
           "url": "https://skydev.cyou/",
-          "image": "https://res.cloudinary.com/dnxjhd4ii/image/upload/v1791629123/1783606840288_2_yt5d35.jpg",
+          "image": [
+            "https://skydev.cyou/assets/skydev-billboard.jpg",
+            "https://skydev.cyou/assets/skydev-og.jpg",
+            "https://skydev.cyou/icon-512.png"
+          ],
           "jobTitle": "Independent Full-Stack & Android Developer",
           "description": "SkyDev (Sky) adalah software developer independen otodidak asal Indonesia yang membangun aplikasi web full-stack, REST API publik, bot otomasi, dan aplikasi Android native (Kotlin & Jetpack Compose).",
           "nationality": { "@type": "Country", "name": "Indonesia" },
@@ -487,8 +503,42 @@
   <!-- ===================== ABOUT ===================== -->
   <section id="about" class="py-16 sm:py-24 relative z-10 border-t border-white/5">
     <div class="max-w-6xl mx-auto px-5 sm:px-6">
-      <div class="grid grid-cols-1 md:grid-cols-5 gap-12 items-start">
-        <div class="md:col-span-2 fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <!-- Featured SkyDev Billboard Visual -->
+        <div class="lg:col-span-5 fade-in">
+          <div class="relative mx-auto w-full max-w-[340px] sm:max-w-[360px]">
+            <div
+              class="absolute -inset-4 rounded-[2rem] bg-sky-500/10 blur-2xl pointer-events-none"
+              aria-hidden="true"
+            ></div>
+            <button
+              type="button"
+              id="billboard-trigger"
+              aria-label="Perbesar artwork SkyDev billboard"
+              class="group relative block w-full overflow-hidden rounded-3xl border border-white/10 bg-zinc-950 shadow-2xl transition-all duration-500 hover:border-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+            >
+              <div class="aspect-[9/16] w-full overflow-hidden">
+                <img
+                  src="/assets/skydev-billboard.jpg"
+                  alt="Artwork billboard malam SkyDev dengan Gunung Fuji, bunga sakura, dan panel pixel SKY"
+                  loading="lazy"
+                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+              </div>
+              <div
+                class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-4 flex items-center justify-between text-xs text-zinc-300 opacity-90 group-hover:opacity-100 transition-opacity"
+              >
+                <span class="font-medium tracking-wide text-white/90">SkyDev — Night Billboard</span>
+                <span class="inline-flex items-center gap-1 text-zinc-300">
+                  <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                </span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- About Copy + Tech Stack + Stats -->
+        <div class="lg:col-span-7 fade-in" style="transition-delay: 100ms">
           <p class="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500 mb-2">Siapa itu SkyDev?</p>
           <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">About SkyDev</h2>
           <p class="text-zinc-400 leading-relaxed mb-4">
@@ -497,10 +547,8 @@
           <p class="text-zinc-400 leading-relaxed">
             Dari aplikasi Android native berbasis Kotlin &amp; Jetpack Compose hingga platform web dan API publik, seluruh produk dirancang, dirilis, dan dikelola secara mandiri hingga siap digunakan publik.
           </p>
-        </div>
 
-        <div class="md:col-span-3 fade-in" style="transition-delay: 100ms">
-          <h3 class="text-sm font-semibold text-zinc-500 uppercase tracking-wider mb-4">Tech Stack</h3>
+          <h3 class="text-sm font-semibold text-zinc-500 uppercase tracking-wider mt-9 mb-4">Tech Stack</h3>
           <div class="flex flex-wrap gap-2.5">
             <span class="tech-chip">Kotlin</span>
             <span class="tech-chip">Jetpack Compose</span>
@@ -514,7 +562,7 @@
             <span class="tech-chip">REST API</span>
           </div>
 
-          <h3 class="text-sm font-semibold text-zinc-500 uppercase tracking-wider mt-10 mb-4">Quick Stats</h3>
+          <h3 class="text-sm font-semibold text-zinc-500 uppercase tracking-wider mt-9 mb-4">Quick Stats</h3>
           <div class="grid grid-cols-3 gap-2 sm:gap-4">
             <div class="glass-card rounded-xl p-3 sm:p-4 text-center">
               <div class="text-xl sm:text-2xl font-bold text-white">20+</div>
@@ -1312,6 +1360,60 @@
           lucide.createIcons();
           musicBarsSlot.innerHTML = '';
         }
+      });
+    })();
+  </script>
+  <!-- ===================== LIGHTBOX ===================== -->
+  <div
+    id="billboard-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Preview artwork billboard SkyDev"
+    class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/90 backdrop-blur-md p-4 sm:p-6"
+  >
+    <button
+      type="button"
+      id="billboard-close"
+      aria-label="Tutup preview"
+      class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 border border-white/15 text-white flex items-center justify-center hover:bg-white/20 transition-colors"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 6 6 18M6 6l12 12" />
+      </svg>
+    </button>
+    <img
+      src="/assets/skydev-billboard.jpg"
+      alt="Artwork billboard malam SkyDev dengan Gunung Fuji, bunga sakura, dan panel pixel SKY"
+      class="max-h-[90vh] max-w-full rounded-2xl border border-white/15 shadow-2xl object-contain"
+    />
+  </div>
+
+  <!-- ===================== LIGHTBOX SCRIPT ===================== -->
+  <script>
+    (function () {
+      const trigger = document.getElementById('billboard-trigger');
+      const modal = document.getElementById('billboard-modal');
+      const closeBtn = document.getElementById('billboard-close');
+      if (!trigger || !modal || !closeBtn) return;
+
+      const openModal = () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      };
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+      };
+
+      trigger.addEventListener('click', openModal);
+      closeBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
       });
     })();
   </script>

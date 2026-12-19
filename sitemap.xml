@@ -3,12 +3,20 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://skydev.cyou/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://res.cloudinary.com/dnxjhd4ii/image/upload/v1791629123/1783606840288_2_yt5d35.jpg</image:loc>
+      <image:loc>https://skydev.cyou/assets/skydev-billboard.jpg</image:loc>
+      <image:title>SkyDev — Billboard Pixel Art Gunung Fuji &amp; Sakura</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://skydev.cyou/assets/skydev-og.jpg</image:loc>
       <image:title>SkyDev (Sky) — Independent Full-Stack &amp; Android Developer Asal Indonesia</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/dnxjhd4ii/image/upload/v1791629123/1783606840288_2_yt5d35.jpg</image:loc>
+      <image:title>SkyDev (Sky) — Profil Developer</image:title>
     </image:image>
     <image:image>
       <image:loc>https://res.cloudinary.com/dnxjhd4ii/image/upload/v1797501451/IMG-20260925-WA0387_2_kghrpk.jpg</image:loc>
@@ -21,7 +29,7 @@
   </url>
   <url>
     <loc>https://skydev.cyou/chat.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
