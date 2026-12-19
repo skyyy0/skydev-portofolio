@@ -36,6 +36,11 @@ app.get('/llms.txt', (_req, res) => {
   res.sendFile(path.join(__dirname, 'llms.txt'));
 });
 
+app.get('/llms-full.txt', (_req, res) => {
+  res.type('text/plain; charset=utf-8');
+  res.sendFile(path.join(__dirname, 'llms-full.txt'));
+});
+
 app.use(
   express.static(__dirname, {
     extensions: ['html'],

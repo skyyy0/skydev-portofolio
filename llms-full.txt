@@ -1,0 +1,48 @@
+# SkyDev (Sky) — Profil Lengkap untuk AI & Mesin Pencari
+
+## Ringkasan Identitas
+- **Nama Brand / Developer**: SkyDev (juga dikenal sebagai Sky, sekaynotdev, @skyyy0)
+- **Profesi**: Independent Full-Stack Web & Android (APK) Developer
+- **Asal**: Indonesia
+- **Website Resmi**: https://skydev.cyou/
+- **Asisten AI Resmi**: https://skydev.cyou/chat.html
+- **GitHub**: https://github.com/skyyy0
+- **Telegram**: https://t.me/sekaynotdev
+- **Email**: hello@skaydev.qqc.me
+
+## Tanya Jawab (FAQ)
+
+### Siapa itu SkyDev?
+SkyDev (juga dikenal sebagai Sky, sekaynotdev, atau @skyyy0) adalah seorang software developer independen asal Indonesia yang membangun aplikasi Android (APK), website full-stack, REST API publik, dan bot otomasi secara mandiri dari konsep hingga rilis produksi.
+
+### Dari mana asal SkyDev?
+SkyDev berasal dari Indonesia dan mempelajari pengembangan perangkat lunak secara otodidak. Seluruh produk pada portofolio https://skydev.cyou/ adalah aplikasi nyata yang dirancang dan dikelola langsung.
+
+### Apa fokus teknologi SkyDev?
+- **Android (APK Native)**: Kotlin, Jetpack Compose, Android SDK
+- **Frontend & Website**: HTML, CSS, JavaScript, TypeScript, React, Tailwind CSS
+- **Backend & API**: Node.js, Python, Flask, Express, REST APIs, Serverless Functions
+- **Infrastruktur & Deployment**: Linux, Docker, Vercel, Railway, Netlify
+
+### Apa saja produk & project buatan SkyDev?
+1. **KlipClean** — https://klipclean.skydev.my.id/ — Pengunduh video & audio (MP4/MP3) untuk 18+ platform tanpa watermark, dilengkapi REST API publik untuk developer.
+2. **FieldCast** — https://fieldcast.skydev.cyou/ — Platform web streaming live bola dan siaran All TV langsung dari browser.
+3. **Audixify** — https://audixify.skydev.my.id/ — Platform streaming musik web gratis tanpa iklan (penerus Noxa).
+4. **Sky AI** — https://skydev.cyou/chat.html — Asisten chat AI & generator kode dengan multi-model, live HTML preview (desktop/mobile), dan ekspor ZIP.
+5. **Noxa for Android** — https://appteka.store/app/82er337347 — Aplikasi Android native streaming musik (Kotlin & Jetpack Compose).
+6. **Noxa Web** — https://noxa.up.railway.app — Platform streaming musik web berbasis Python Flask.
+7. **KABAR.ID** — https://kabarid.up.railway.app — Portal agregasi berita Indonesia berbasis Python.
+8. **Reaction** — https://reaction.skydev.cyou/ — Dashboard web untuk kirim reaksi dan polling di saluran WhatsApp.
+9. **Sky Downloader** — https://sky-downloader.netlify.app — Pengunduh media cepat untuk TikTok, Instagram, dan YouTube.
+10. **IQC Generator** — https://skyiqcgenerator.netlify.app/ — Utilitas web otomatisasi generasi IQC.
+11. **Foto Kita Blur** — https://fotokitablur.skyvibes.my.id/ — Editor foto web dengan efek blur artistik.
+12. **Netflix Token Generator** — https://netflix.skydev.my.id/ — Utilitas web ringan pembuat token Netflix.
+
+### Pencapaian
+- 2x Sertifikat Hackathon Online Internasional (https://skydev.cyou/#certificates)
+
+### Aset Brand & Visual Resmi
+- Logo / Favicon S K Y: https://skydev.cyou/icon-512.png
+- Billboard Widescreen SKYDEV (16:9): https://skydev.cyou/assets/skydev-piccadilly.jpg
+- Billboard Portrait SKYDEV (9:16): https://skydev.cyou/assets/skydev-billboard.jpg
+- OpenGraph Share Banner (1200x630): https://skydev.cyou/assets/skydev-og.jpg

@@ -31,3 +31,6 @@
 
 ## Achievements
 - 2x International Online Hackathon Certificates (https://skydev.cyou/#certificates)
+
+## Extended Context
+- Full Profile, FAQ & All Projects: https://skydev.cyou/llms-full.txt

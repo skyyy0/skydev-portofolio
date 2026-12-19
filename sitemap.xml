@@ -7,12 +7,16 @@
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
+      <image:loc>https://skydev.cyou/assets/skydev-piccadilly.jpg</image:loc>
+      <image:title>SkyDev — Billboard Kota Malam Gunung Fuji, Sakura &amp; Pagoda</image:title>
+    </image:image>
+    <image:image>
       <image:loc>https://skydev.cyou/assets/skydev-billboard.jpg</image:loc>
-      <image:title>SkyDev — Billboard Pixel Art Gunung Fuji &amp; Sakura</image:title>
+      <image:title>SkyDev — Billboard Pixel Art Gunung Fuji &amp; Panel SKY</image:title>
     </image:image>
     <image:image>
       <image:loc>https://skydev.cyou/assets/skydev-og.jpg</image:loc>
-      <image:title>SkyDev (Sky) — Independent Full-Stack &amp; Android Developer Asal Indonesia</image:title>
+      <image:title>SkyDev (Sky) — Full-Stack Web &amp; Android Developer Asal Indonesia</image:title>
     </image:image>
     <image:image>
       <image:loc>https://res.cloudinary.com/dnxjhd4ii/image/upload/v1791629123/1783606840288_2_yt5d35.jpg</image:loc>
@@ -32,5 +36,17 @@
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://skydev.cyou/llms.txt</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://skydev.cyou/llms-full.txt</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
 </urlset>
